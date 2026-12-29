@@ -13,13 +13,13 @@ set "PATH=%KIT%\bin\%VER%\x64;%PATH%"
 set "INCLUDE=%KIT%\Include\%VER%\ucrt;%KIT%\Include\%VER%\um;%KIT%\Include\%VER%\shared;%KIT%\Include\%VER%\winrt;%KIT%\Include\%VER%\cppwinrt;%INCLUDE%"
 set "LIB=%KIT%\Lib\%VER%\ucrt\x64;%KIT%\Lib\%VER%\um\x64;%LIB%"
 
-taskkill /im MyIsland.exe /f >nul 2>nul
+taskkill /im Akasha.exe /f >nul 2>nul
 if exist build-x64 rmdir /s /q build-x64
 cmake -S . -B build-x64 -G Ninja -DCMAKE_BUILD_TYPE=Release
 if errorlevel 1 exit /b 1
 cmake --build build-x64
 if errorlevel 1 exit /b 1
-start "" "build-x64\MyIsland.exe"
+start "" "build-x64\Akasha.exe"
 exit /b 0
 
 :no_cl

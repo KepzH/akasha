@@ -22,11 +22,11 @@ namespace {
 
 struct Page { const wchar_t* name; const wchar_t* glyph; UINT32 color; };
 const Page kPageList[] = {
-    { L"Umum",          L"\xE713", 0x8E8E93 },
-    { L"Tampilan",      L"\xE790", 0x5856D6 },
-    { L"Musik & lirik", L"\xE8D6", 0xFF2D55 },
-    { L"Rak file",      L"\xE8B7", 0xF5A623 },
-    { L"Baterai",       L"\xE83F", 0x34C759 },
+    { L"General",          L"\xE713", 0x8E8E93 },
+    { L"Display",      L"\xE790", 0x5856D6 },
+    { L"Music & Lyrics", L"\xE8D6", 0xFF2D55 },
+    { L"File Shelf",      L"\xE8B7", 0xF5A623 },
+    { L"Battery",       L"\xE83F", 0x34C759 },
 };
 
 // Fitur baru cukup menambah satu baris di sini
@@ -42,18 +42,18 @@ struct Option {
     const wchar_t* second;
 };
 const Option kOptions[] = {
-    { 0, Kind::Toggle,  L"startup",  L"Jalan saat login", L"Aktif otomatis saat PC menyala", &Settings::startup },
-    { 0, Kind::Segment, L"klik",     L"Buka notch", L"Cara membuka island", &Settings::click, L"Sentuh", L"Klik" },
-    { 1, Kind::Style,   L"melayang", L"Gaya notch", L"", &Settings::floating },
-    { 1, Kind::Segment, L"terang",   L"Tema", L"", &Settings::light, L"Gelap", L"Terang" },
-    { 1, Kind::Stepper, L"pekat",    L"Kepekatan notch", L"Makin kecil makin tembus pandang", &Settings::opacity },
-    { 1, Kind::Segment, L"cepat",    L"Kecepatan animasi", L"", &Settings::fast, L"Normal", L"Cepat" },
-    { 1, Kind::Toggle,  L"titik",    L"Titik halaman", L"Penanda di bawah island", &Settings::dots },
-    { 1, Kind::Toggle,  L"idle",     L"Animasi idle", L"Kalau mati, tampil jam", &Settings::idle },
-    { 2, Kind::Toggle,  L"lirik",    L"Tampilkan lirik", L"Di samping judul lagu", &Settings::lyrics },
-    { 2, Kind::Toggle,  L"warna",    L"Warna ikut album", L"Aksen mengikuti foto album", &Settings::albumColor },
-    { 3, Kind::Toggle,  L"rak",      L"Rak file", L"Seret file ke island untuk disimpan", &Settings::shelf },
-    { 4, Kind::Toggle,  L"baterai",  L"Notifikasi baterai", L"Saat charger dipasang atau dicabut", &Settings::battery },
+    { 0, Kind::Toggle,  L"startup",  L"Run on login", L"Automatically start when PC turns on", &Settings::startup },
+    { 0, Kind::Segment, L"click",     L"Open notch", L"How to open the island", &Settings::click, L"Touch", L"Click" },
+    { 1, Kind::Style,   L"floating", L"Notch style", L"", &Settings::floating },
+    { 1, Kind::Segment, L"theme",   L"Theme", L"", &Settings::light, L"Dark", L"Light" },
+    { 1, Kind::Stepper, L"opacity",    L"Notch density", L"The smaller the more transparent", &Settings::opacity },
+    { 1, Kind::Segment, L"fast",    L"Animation speed", L"", &Settings::fast, L"Normal", L"Fast" },
+    { 1, Kind::Toggle,  L"dots",    L"Page dots", L"Indicator below the island", &Settings::dots },
+    { 1, Kind::Toggle,  L"idle",     L"Idle animation", L"When idle, show the clock", &Settings::idle },
+    { 2, Kind::Toggle,  L"lyrics",    L"Show lyrics", L"Next to the song title", &Settings::lyrics },
+    { 2, Kind::Toggle,  L"color",    L"Color by album", L"Accent follows the album cover", &Settings::albumColor },
+    { 3, Kind::Toggle,  L"shelf",      L"File shelf", L"Drag files to the island to save them", &Settings::shelf },
+    { 4, Kind::Toggle,  L"battery",  L"Battery notification", L"When the charger is plugged in or unplugged", &Settings::battery },
 };
 constexpr float kWidth = 660, kHeight = 476, kSide = 190;
 
@@ -75,7 +75,7 @@ ComPtr<IDWriteTextFormat> g_head, g_text, g_note, g_icon;
 std::wstring IniPath() {
     wchar_t dir[MAX_PATH] = L".";
     GetEnvironmentVariableW(L"LOCALAPPDATA", dir, MAX_PATH);
-    return std::wstring(dir) + L"\\MyIsland.ini";
+    return std::wstring(dir) + L"\\Akasha.ini";
 }
 
 void ApplyStartup() {
@@ -86,10 +86,10 @@ void ApplyStartup() {
         wchar_t exe[MAX_PATH] = L"";
         GetModuleFileNameW(nullptr, exe, MAX_PATH);
         const std::wstring quoted = L"\"" + std::wstring(exe) + L"\"";
-        RegSetValueExW(key, L"MyIsland", 0, REG_SZ, reinterpret_cast<const BYTE*>(quoted.c_str()),
+        RegSetValueExW(key, L"Akasha", 0, REG_SZ, reinterpret_cast<const BYTE*>(quoted.c_str()),
             static_cast<DWORD>((quoted.size() + 1) * sizeof(wchar_t)));
     } else {
-        RegDeleteValueW(key, L"MyIsland");
+        RegDeleteValueW(key, L"Akasha");
     }
     RegCloseKey(key);
 }
@@ -267,7 +267,7 @@ void Paint() {
             int Settings::* member = o.value;
             const int value = g_settings.*member;
             if (o.kind == Kind::Style) {
-                const wchar_t* names[] = { L"Klasik", L"Melayang" };
+                const wchar_t* names[] = { L"Classic", L"Floating" };
                 const float width = (right - left - 12) / 2;
                 for (int i = 0; i < 2; ++i) {
                     const float x = left + i * (width + 12);
@@ -457,12 +457,12 @@ void SettingsOpen(HINSTANCE instance) {
     wc.hInstance = instance;
     wc.hCursor = LoadCursor(nullptr, IDC_ARROW);
     wc.hIcon = LoadIcon(nullptr, IDI_APPLICATION);
-    wc.lpszClassName = L"MyIslandSettings";
+    wc.lpszClassName = L"AkashaSettings";
     RegisterClassW(&wc);
 
     const UINT dpi = GetDpiForSystem();
     const int w = MulDiv(static_cast<int>(kWidth), dpi, 96), h = MulDiv(static_cast<int>(kHeight), dpi, 96);
-    g_window = CreateWindowExW(WS_EX_NOREDIRECTIONBITMAP | WS_EX_APPWINDOW, wc.lpszClassName, L"MyIsland",
+    g_window = CreateWindowExW(WS_EX_NOREDIRECTIONBITMAP | WS_EX_APPWINDOW, wc.lpszClassName, L"Akasha",
         WS_POPUP | WS_SYSMENU | WS_MINIMIZEBOX | WS_MAXIMIZEBOX,
         (GetSystemMetrics(SM_CXSCREEN) - w) / 2, (GetSystemMetrics(SM_CYSCREEN) - h) / 2, w, h,
         nullptr, nullptr, instance, nullptr);

@@ -100,7 +100,7 @@ std::shared_ptr<const std::vector<uint8_t>> g_artSource;
 std::wstring AlarmPath() {
     wchar_t dir[MAX_PATH] = L".";
     GetEnvironmentVariableW(L"LOCALAPPDATA", dir, MAX_PATH);
-    return std::wstring(dir) + L"\\MyIsland.ini";
+    return std::wstring(dir) + L"\\Akasha.ini";
 }
 
 void LoadAlarm() {
@@ -412,7 +412,7 @@ void DrawLyric(D2D1_RECT_F area, float alpha) {
     if (!g_settings.lyrics) return;
     if (!g_media.lyrics || g_media.lyrics->empty()) {
         Ink(alpha * 0.3f);
-        Text(g_media.available ? L"Lirik tidak ditemukan" : L"", g_small.Get(), area);
+        Text(g_media.available ? L"Lyrics not found" : L"", g_small.Get(), area);
         return;
     }
     const float centerY = (area.top + area.bottom) / 2;
@@ -433,7 +433,7 @@ void DrawCompact(float left, float right, float t, float alpha) {
     if (g_media.available && g_media.playing) {
         DrawArt(Box(left + 6, cy - 12, 24, 24), 7, alpha);
         Equalizer(right - 30, cy, t, true);
-        const std::wstring label = g_media.title.empty() ? L"Sedang memutar" : g_media.title;
+        const std::wstring label = g_media.title.empty() ? L"Playing" : g_media.title;
         Ink(alpha);
         Text(label, g_normal.Get(),
             D2D1::RectF(left + 38, kTop, right - 38, kTop + kCompactH));
@@ -451,7 +451,7 @@ void DrawCompact(float left, float right, float t, float alpha) {
 void DrawMediaPage(float alpha) {
     DrawArt(Box(kMid - 204, 14, 56, 56), 12, alpha);
     Ink(alpha);
-    const std::wstring title = !g_media.available ? L"Tidak ada media" : g_media.title;
+    const std::wstring title = !g_media.available ? L"No media" : g_media.title;
     Text(title, g_normal.Get(), D2D1::RectF(kMid - 136, 20, kMid - 6, 42),
         DWRITE_TEXT_ALIGNMENT_LEADING);
     Ink(alpha * 0.55f);
@@ -504,11 +504,11 @@ void DrawShelfPage(float alpha) {
     Ink(alpha * 0.55f);
     Text(L"Rak file", g_small.Get(), Box(kMid - 192, 8, 120, 22), DWRITE_TEXT_ALIGNMENT_LEADING);
     if (!g_settings.shelf || g_shelf.empty()) {
-        Text(g_settings.shelf ? L"Seret file ke sini" : L"Rak file dimatikan", g_normal.Get(),
+        Text(g_settings.shelf ? L"Drag files here" : L"File shelf disabled", g_normal.Get(),
             Box(kMid - 190, 44, 380, 60));
         return;
     }
-    Text(L"Kosongkan", g_small.Get(), kClearBtn, DWRITE_TEXT_ALIGNMENT_TRAILING);
+    Text(L"Clear", g_small.Get(), kClearBtn, DWRITE_TEXT_ALIGNMENT_TRAILING);
     for (size_t i = 0; i < g_shelf.size(); ++i) {
         const D2D1_RECT_F r = ShelfItem(i);
         Ink(alpha * 0.10f);
@@ -529,7 +529,7 @@ void DrawToast(float left, float right) {
     const float cy = kTop + kCompactH / 2;
     const bool low = !g_charging && g_percent <= 20;
     Ink(1);
-    Text(g_charging ? L"Mengisi daya" : (low ? L"Baterai lemah" : L"Charger dicabut"), g_normal.Get(),
+    Text(g_charging ? L"Charging" : (low ? L"Low Battery" : L"Charger Unplugged"), g_normal.Get(),
         D2D1::RectF(left + 16, kTop, right - 90, kTop + kCompactH), DWRITE_TEXT_ALIGNMENT_LEADING);
     Text(std::to_wstring(g_percent) + L"%", g_normal.Get(),
         D2D1::RectF(right - 100, kTop, right - 46, kTop + kCompactH), DWRITE_TEXT_ALIGNMENT_TRAILING);
@@ -558,7 +558,7 @@ void CheckPower() {
 void DrawAlarmPage(float alpha) {
     Ink(alpha * 0.55f);
     Text(L"Alarm", g_normal.Get(), Box(kMid - 180, 46, 80, 48), DWRITE_TEXT_ALIGNMENT_LEADING);
-    Text(L"klik atau scroll angka untuk mengatur", g_small.Get(), Box(kMid - 160, 100, 320, 20));
+    Text(L"Click or scroll numbers to set", g_small.Get(), Box(kMid - 160, 100, 320, 20));
     Ink(alpha * 0.12f);
     Round(kHourBox, 12);
     Round(kMinBox, 12);
@@ -575,7 +575,7 @@ void DrawAlarmPage(float alpha) {
     } else {
         Ink(alpha);
     }
-    Text(g_alarm.on ? L"Aktif" : L"Mati", g_normal.Get(), kToggleBtn);
+    Text(g_alarm.on ? L"Active" : L"Inactive", g_normal.Get(), kToggleBtn);
 }
 
 void Arrow(const D2D1_RECT_F& r, float direction, float alpha) {
@@ -742,14 +742,14 @@ void TrayIcon(DWORD action) {
     data.uFlags = NIF_MESSAGE | NIF_ICON | NIF_TIP;
     data.uCallbackMessage = kTrayMsg;
     data.hIcon = LoadIcon(nullptr, IDI_APPLICATION);
-    wcscpy_s(data.szTip, L"MyIsland - klik untuk pengaturan");
+    wcscpy_s(data.szTip, L"Akasha");
     Shell_NotifyIconW(action, &data);
 }
 
 void TrayMenu() {
     HMENU menu = CreatePopupMenu();
-    AppendMenuW(menu, MF_STRING, 1, L"Pengaturan");
-    AppendMenuW(menu, MF_STRING, 2, L"Keluar");
+    AppendMenuW(menu, MF_STRING, 1, L"Settings");
+    AppendMenuW(menu, MF_STRING, 2, L"Exit");
     POINT p;
     GetCursorPos(&p);
     SetForegroundWindow(g_hwnd);
@@ -862,14 +862,14 @@ bool ShelfEnabled() { return g_settings.shelf; }
 
 int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int) {
     SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);
-    CreateMutexW(nullptr, TRUE, L"MyIslandSingleInstance");
+    CreateMutexW(nullptr, TRUE, L"AkashaSingleInstance");
     if (GetLastError() == ERROR_ALREADY_EXISTS) return 0;
 
     WNDCLASSW wc = {};
     wc.lpfnWndProc = WndProc;
     wc.hInstance = instance;
     wc.hCursor = LoadCursor(nullptr, IDC_ARROW);
-    wc.lpszClassName = L"MyIslandWindow";
+    wc.lpszClassName = L"AkashaWindow";
     RegisterClassW(&wc);
 
     g_scale = GetDpiForSystem() / 96.0f;
@@ -877,7 +877,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int) {
     const int height = static_cast<int>(kWinH * g_scale);
     g_hwnd = CreateWindowExW(
         WS_EX_TOOLWINDOW | WS_EX_TOPMOST | WS_EX_NOREDIRECTIONBITMAP | WS_EX_NOACTIVATE,
-        wc.lpszClassName, L"MyIsland", WS_POPUP,
+        wc.lpszClassName, L"Akasha", WS_POPUP,
         (GetSystemMetrics(SM_CXSCREEN) - width) / 2, 0, width, height,
         nullptr, nullptr, instance, nullptr);
     if (!g_hwnd) return 1;
